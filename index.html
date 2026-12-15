@@ -669,6 +669,30 @@
                 </div>
             </div>
             <div class="grupo-secao">
+                <h3>Ajustes</h3>
+                <div class="grupo-input">
+                    <label for="novaNome">Nome Completo:</label>
+                    <input type="text" id="novaNome" value="EDUARDO M. MENDES" oninput="atualizarTextosNova()">
+                </div>
+                <div class="grupo-input">
+                    <label for="novaCargo">Cargo:</label>
+                    <input type="text" id="novaCargo" value="ASSISTENTE PROJETO MECÂNICO SÊNIOR / TI" oninput="atualizarTextosNova()">
+                </div>
+                <div class="grupo-input">
+                    <label for="novaFixo">Ramal / Fixo:</label>
+                    <input type="text" id="novaFixo" value="+55 19 3302 4770 - R: 220" oninput="atualizarTextosNova()">
+                </div>
+                <div class="grupo-input">
+                    <label for="novaCelular">Telemóvel / Celular:</label>
+                    <input type="text" id="novaCelular" value="" oninput="atualizarTextosNova()">
+                    <span class="dica-campo">Deixe em branco para ocultar</span>
+                </div>
+                <div class="grupo-input">
+                    <label for="novaEmail">E-mail:</label>
+                    <input type="text" id="novaEmail" value="E.MIRANDA@KUTTNER-NBS.COM.BR" oninput="atualizarTextosNova()">
+                </div>
+            </div>
+            <div class="grupo-secao">
                 <h3>Logo</h3>
                 <div class="grupo-input">
                     <label for="escala-logos">Tamanho dos logos (%)</label>
@@ -688,13 +712,9 @@
             </div>
             <div class="grupo-secao">
                 <h3>Informações Pessoais</h3>
-                <div class="grupo-input">
-                    <label for="novaNome">Nome Completo:</label>
-                    <input type="text" id="novaNome" value="EDUARDO M. MENDES" oninput="atualizarTextosNova()">
-                </div>
                 <div class="linha-xy">
                     <div class="grupo-input">
-                        <label for="fonte-nome">Fonte</label>
+                        <label for="fonte-nome">Fonte do nome</label>
                         <select id="fonte-nome" onchange="aplicarEstiloNova('nome')"></select>
                     </div>
                     <div class="grupo-input">
@@ -712,13 +732,9 @@
                         <input type="number" id="pos-nome-y" value="10" step="0.1" readonly>
                     </div>
                 </div>
-                <div class="grupo-input">
-                    <label for="novaCargo">Cargo:</label>
-                    <input type="text" id="novaCargo" value="ASSISTENTE PROJETO MECÂNICO SÊNIOR / TI" oninput="atualizarTextosNova()">
-                </div>
                 <div class="linha-xy">
                     <div class="grupo-input">
-                        <label for="fonte-cargo">Fonte</label>
+                        <label for="fonte-cargo">Fonte do cargo</label>
                         <select id="fonte-cargo" onchange="aplicarEstiloNova('cargo')"></select>
                     </div>
                     <div class="grupo-input">
@@ -739,13 +755,9 @@
             </div>
             <div class="grupo-secao">
                 <h3>Contatos</h3>
-                <div class="grupo-input">
-                    <label for="novaFixo">Ramal / Fixo:</label>
-                    <input type="text" id="novaFixo" value="+55 19 3302 4770 - R: 220" oninput="atualizarTextosNova()">
-                </div>
                 <div class="linha-xy">
                     <div class="grupo-input">
-                        <label for="fonte-fixo">Fonte</label>
+                        <label for="fonte-fixo">Fonte do fixo</label>
                         <select id="fonte-fixo" onchange="aplicarEstiloNova('fixo')"></select>
                     </div>
                     <div class="grupo-input">
@@ -763,14 +775,9 @@
                         <input type="number" id="pos-fixo-y" value="45" step="0.1" readonly>
                     </div>
                 </div>
-                <div class="grupo-input">
-                    <label for="novaCelular">Telemóvel / Celular:</label>
-                    <input type="text" id="novaCelular" value="" oninput="atualizarTextosNova()">
-                    <span class="dica-campo">Deixe em branco para ocultar</span>
-                </div>
                 <div class="linha-xy">
                     <div class="grupo-input">
-                        <label for="fonte-celular">Fonte</label>
+                        <label for="fonte-celular">Fonte do celular</label>
                         <select id="fonte-celular" onchange="aplicarEstiloNova('celular')"></select>
                     </div>
                     <div class="grupo-input">
@@ -788,13 +795,9 @@
                         <input type="number" id="pos-celular-y" value="50" step="0.1" readonly>
                     </div>
                 </div>
-                <div class="grupo-input">
-                    <label for="novaEmail">E-mail:</label>
-                    <input type="text" id="novaEmail" value="E.MIRANDA@KUTTNER-NBS.COM.BR" oninput="atualizarTextosNova()">
-                </div>
                 <div class="linha-xy">
                     <div class="grupo-input">
-                        <label for="fonte-email">Fonte</label>
+                        <label for="fonte-email">Fonte do e-mail</label>
                         <select id="fonte-email" onchange="aplicarEstiloNova('email')"></select>
                     </div>
                     <div class="grupo-input">
