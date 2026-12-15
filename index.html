@@ -42,7 +42,7 @@
         }
         .aba-btn {
             flex: 1;
-            padding: 10px 8px;
+            padding: 10px 4px;
             border: none;
             background: transparent;
             cursor: pointer;
@@ -95,6 +95,7 @@
             margin-bottom: 4px;
             color: #333;
         }
+        .grupo-input input[readonly] { background: #f3f3f3; color: #555; }
         .grupo-input input[type="text"],
         .grupo-input input[type="number"],
         .grupo-input input[type="email"],
@@ -259,6 +260,115 @@
             flex: 1;
             max-width: 800px;
         }
+        body.modo-nova .painel-acoes,
+        body.modo-nova #bloco-preview-atual { display: none; }
+        .painel-acoes-nova { display: none; }
+        body.modo-nova .painel-acoes-nova { display: block; }
+        .painel-acoes-nova .acao-copiar:first-child { margin-top: 0; }
+        body.modo-nova .area-preview { max-width: none; }
+        #preview-nova { display: none; }
+        body.modo-nova #preview-nova { display: block; }
+        #preview-nova-container {
+            background: #e6e6ee;
+            padding: 24px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .moldura-nova {
+            position: relative;
+            overflow: hidden;
+            box-sizing: border-box;
+            width: 228mm;
+            height: 74mm;
+            background: #ffffff;
+            border: 2px solid #222222;
+            border-radius: calc(74mm * 0.08);
+        }
+        .info-nova {
+            position: absolute;
+            margin: 0;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            white-space: nowrap;
+            font-family: 'Open Sans', Arial, sans-serif;
+            font-size: 5mm;
+            line-height: 1.15;
+            color: #333333;
+            z-index: 1;
+        }
+        .info-nova[data-campo="nome"] {
+            font-size: 7.5mm;
+            font-weight: 700;
+            color: #0093D2;
+        }
+        .info-nova.arrastando { cursor: grabbing; }
+        .info-nova.linha-fixa-nova { cursor: default; }
+        .logo-nova {
+            position: absolute;
+            left: calc(50% + 5mm);
+            top: 50%;
+            width: 52mm;
+            height: auto;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .logo-kuttner {
+            position: absolute;
+            left: calc(50% + 70mm);
+            top: 50%;
+            height: 24mm;
+            width: auto;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .linha-xy {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .email-nova {
+            font-family: 'Open Sans', Arial, sans-serif;
+            color: #000000;
+            line-height: 1.2;
+        }
+        .atenciosamente-nova,
+        .rodape-nova {
+            width: 228mm;
+            margin-left: 24px;
+            padding: 0;
+        }
+        .atenciosamente-nova {
+            margin: 0 0 15px 24px;
+            font-size: 12pt;
+        }
+        .site-nova {
+            margin: 0;
+            padding: 0;
+            font-size: 11pt;
+        }
+        .site-nova b { color: #555555; }
+        .site-nova a,
+        .redes-nova a {
+            font-weight: bold;
+            text-decoration: underline;
+            color: #0563C1;
+        }
+        .redes-nova {
+            margin: 0;
+            padding: 0;
+            font-size: 11pt;
+        }
+        .aviso-nova {
+            margin: 0;
+            padding: 0;
+            font-size: 7.5pt;
+            color: #555555;
+            text-align: justify;
+            line-height: 1.0;
+        }
         #preview-container {
             background: #ffffff;
             padding: 40px;
@@ -273,7 +383,7 @@
         canvas { display: none; }
     </style>
 </head>
-<body>
+<body class="modo-nova">
 
     <div class="painel-lateral">
         <div class="painel-cabecalho">
@@ -281,14 +391,15 @@
         </div>
 
         <div class="abas">
-            <button class="aba-btn ativa" data-aba="dados" type="button">Dados</button>
+            <button class="aba-btn" data-aba="dados" type="button">Dados</button>
             <button class="aba-btn" data-aba="estilo" type="button">Estilo</button>
             <button class="aba-btn" data-aba="layout" type="button">Layout</button>
             <button class="aba-btn" data-aba="admin" type="button">Admin</button>
+            <button class="aba-btn ativa" data-aba="nova" type="button">Nova</button>
         </div>
 
         <!-- Aba: Dados -->
-        <div id="aba-dados" class="aba-conteudo ativa">
+        <div id="aba-dados" class="aba-conteudo">
             <div class="grupo-secao">
                 <h3>Selecionar Funcionário</h3>
                 <div class="grupo-input">
@@ -545,17 +656,213 @@
             </div>
         </div>
 
+        <!-- Aba: Nova assinatura -->
+        <div id="aba-nova" class="aba-conteudo ativa">
+            <div class="grupo-secao">
+                <h3>Selecionar Funcionário</h3>
+                <div class="grupo-input">
+                    <label for="selectFuncionarioNova">Carregar dados do cadastro:</label>
+                    <select id="selectFuncionarioNova" onchange="aplicarFuncionarioNova()">
+                        <option value="">— Selecione um funcionário —</option>
+                    </select>
+                    <span class="dica-campo">O Y fica fixo: nome 10, cargo 25, fixo 45, celular 50 e e-mail 55. Sem celular, o e-mail usa 50. O X continua livre.</span>
+                </div>
+            </div>
+            <div class="grupo-secao">
+                <h3>Logo</h3>
+                <div class="grupo-input">
+                    <label for="escala-logos">Tamanho dos logos (%)</label>
+                    <input type="number" id="escala-logos" value="85" min="10" max="300" step="1" oninput="aplicarEscalaLogosNova()">
+                    <span class="dica-campo">100% é o tamanho atual do logo K e do Küttner. Aumente ou diminua esse valor para os dois.</span>
+                </div>
+                <div class="grupo-input">
+                    <label for="pos-logo-x">Logo K X (mm)</label>
+                    <input type="number" id="pos-logo-x" value="5" step="0.1" oninput="aplicarLogoNova()">
+                    <span class="dica-campo">0 mantém o logo no centro. Positivo desloca para a direita e negativo para a esquerda. O Y continua no centro.</span>
+                </div>
+                <div class="grupo-input">
+                    <label for="pos-logo-kuttner-x">Küttner X (mm)</label>
+                    <input type="number" id="pos-logo-kuttner-x" value="70" step="0.1" oninput="aplicarLogoKuttner()">
+                    <span class="dica-campo">0 mantém no centro. O Y fica no centro.</span>
+                </div>
+            </div>
+            <div class="grupo-secao">
+                <h3>Informações Pessoais</h3>
+                <div class="grupo-input">
+                    <label for="novaNome">Nome Completo:</label>
+                    <input type="text" id="novaNome" value="EDUARDO M. MENDES" oninput="atualizarTextosNova()">
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="fonte-nome">Fonte</label>
+                        <select id="fonte-nome" onchange="aplicarEstiloNova('nome')"></select>
+                    </div>
+                    <div class="grupo-input">
+                        <label for="tam-nome">Tamanho (mm)</label>
+                        <input type="number" id="tam-nome" value="7.5" min="1" max="20" step="0.1" oninput="aplicarEstiloNova('nome')">
+                    </div>
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="pos-nome-x">Nome X (mm)</label>
+                        <input type="number" id="pos-nome-x" value="6" step="0.1" oninput="lerPosicaoNova('nome')">
+                    </div>
+                    <div class="grupo-input">
+                        <label for="pos-nome-y">Nome Y (mm)</label>
+                        <input type="number" id="pos-nome-y" value="10" step="0.1" readonly>
+                    </div>
+                </div>
+                <div class="grupo-input">
+                    <label for="novaCargo">Cargo:</label>
+                    <input type="text" id="novaCargo" value="ASSISTENTE PROJETO MECÂNICO SÊNIOR / TI" oninput="atualizarTextosNova()">
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="fonte-cargo">Fonte</label>
+                        <select id="fonte-cargo" onchange="aplicarEstiloNova('cargo')"></select>
+                    </div>
+                    <div class="grupo-input">
+                        <label for="tam-cargo">Tamanho (mm)</label>
+                        <input type="number" id="tam-cargo" value="5" min="1" max="20" step="0.1" oninput="aplicarEstiloNova('cargo')">
+                    </div>
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="pos-cargo-x">Cargo X (mm)</label>
+                        <input type="number" id="pos-cargo-x" value="6" step="0.1" oninput="lerPosicaoNova('cargo')">
+                    </div>
+                    <div class="grupo-input">
+                        <label for="pos-cargo-y">Cargo Y (mm)</label>
+                        <input type="number" id="pos-cargo-y" value="25" step="0.1" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="grupo-secao">
+                <h3>Contatos</h3>
+                <div class="grupo-input">
+                    <label for="novaFixo">Ramal / Fixo:</label>
+                    <input type="text" id="novaFixo" value="+55 19 3302 4770 - R: 220" oninput="atualizarTextosNova()">
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="fonte-fixo">Fonte</label>
+                        <select id="fonte-fixo" onchange="aplicarEstiloNova('fixo')"></select>
+                    </div>
+                    <div class="grupo-input">
+                        <label for="tam-fixo">Tamanho (mm)</label>
+                        <input type="number" id="tam-fixo" value="5" min="1" max="20" step="0.1" oninput="aplicarEstiloNova('fixo')">
+                    </div>
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="pos-fixo-x">Fixo X (mm)</label>
+                        <input type="number" id="pos-fixo-x" value="6" step="0.1" oninput="lerPosicaoNova('fixo')">
+                    </div>
+                    <div class="grupo-input">
+                        <label for="pos-fixo-y">Fixo Y (mm)</label>
+                        <input type="number" id="pos-fixo-y" value="45" step="0.1" readonly>
+                    </div>
+                </div>
+                <div class="grupo-input">
+                    <label for="novaCelular">Telemóvel / Celular:</label>
+                    <input type="text" id="novaCelular" value="" oninput="atualizarTextosNova()">
+                    <span class="dica-campo">Deixe em branco para ocultar</span>
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="fonte-celular">Fonte</label>
+                        <select id="fonte-celular" onchange="aplicarEstiloNova('celular')"></select>
+                    </div>
+                    <div class="grupo-input">
+                        <label for="tam-celular">Tamanho (mm)</label>
+                        <input type="number" id="tam-celular" value="5" min="1" max="20" step="0.1" oninput="aplicarEstiloNova('celular')">
+                    </div>
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="pos-celular-x">Celular X (mm)</label>
+                        <input type="number" id="pos-celular-x" value="6" step="0.1" oninput="lerPosicaoNova('celular')">
+                    </div>
+                    <div class="grupo-input">
+                        <label for="pos-celular-y">Celular Y (mm)</label>
+                        <input type="number" id="pos-celular-y" value="50" step="0.1" readonly>
+                    </div>
+                </div>
+                <div class="grupo-input">
+                    <label for="novaEmail">E-mail:</label>
+                    <input type="text" id="novaEmail" value="E.MIRANDA@KUTTNER-NBS.COM.BR" oninput="atualizarTextosNova()">
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="fonte-email">Fonte</label>
+                        <select id="fonte-email" onchange="aplicarEstiloNova('email')"></select>
+                    </div>
+                    <div class="grupo-input">
+                        <label for="tam-email">Tamanho (mm)</label>
+                        <input type="number" id="tam-email" value="5" min="1" max="20" step="0.1" oninput="aplicarEstiloNova('email')">
+                    </div>
+                </div>
+                <div class="linha-xy">
+                    <div class="grupo-input">
+                        <label for="pos-email-x">E-mail X (mm)</label>
+                        <input type="number" id="pos-email-x" value="6" step="0.1" oninput="lerPosicaoNova('email')">
+                    </div>
+                    <div class="grupo-input">
+                        <label for="pos-email-y">E-mail Y (mm)</label>
+                        <input type="number" id="pos-email-y" value="50" step="0.1" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="painel-acoes">
             <button class="acao-principal" type="button" onclick="gerarAssinatura()">Atualizar Visualização</button>
             <button id="btnCopiarWeb" class="acao-principal acao-copiar" type="button" onclick="copiarAssinatura('web')">Copiar para o Outlook Web</button>
             <button id="btnCopiarApp" class="acao-principal acao-copiar" type="button" onclick="copiarAssinatura('app')">Copiar para o Outlook aplicativo</button>
             <span class="dica-campo">Cada botão copia o HTML do programa em que a assinatura será colada.</span>
         </div>
+        <div class="painel-acoes painel-acoes-nova">
+            <button id="btnCopiarWebNova" class="acao-principal acao-copiar" type="button" onclick="copiarAssinaturaNova('web')">Copiar para o Outlook Web</button>
+            <button id="btnCopiarAppNova" class="acao-principal acao-copiar" type="button" onclick="copiarAssinaturaNova('app')">Copiar para o Outlook aplicativo</button>
+            <span class="dica-campo">Cada botão copia o HTML do programa em que a assinatura será colada.</span>
+        </div>
     </div>
 
     <div class="area-preview">
-        <h3 style="margin-top: 0; color: #333;">Pré-visualização do E-mail</h3>
-        <div id="preview-container"></div>
+        <div id="bloco-preview-atual">
+            <h3 style="margin-top: 0; color: #333;">Pré-visualização do E-mail</h3>
+            <div id="preview-container"></div>
+        </div>
+        <div id="preview-nova">
+            <h3 style="margin-top: 0; color: #333;">Nova assinatura</h3>
+            <div class="email-nova">
+            <p class="atenciosamente-nova">Atenciosamente,</p>
+            <div id="preview-nova-container">
+                <div class="moldura-nova" id="molduraNova" aria-label="Moldura da nova assinatura">
+                    <img class="logo-nova" id="logoNova" src="logo-k.png" alt="Logo K">
+                    <img class="logo-kuttner" id="logoKuttner" src="logo-kuttner.png" alt="Logo Küttner">
+                    <div class="info-nova" data-campo="nome" id="texto-nova-nome">EDUARDO M. MENDES</div>
+                    <div class="info-nova" data-campo="cargo" id="texto-nova-cargo">ASSISTENTE PROJETO MECÂNICO<br>SÊNIOR / TI</div>
+                    <div class="info-nova linha-fixa-nova" id="texto-nova-empresa">KUTTNER NO-BAKE SOLUTIONS</div>
+                    <div class="info-nova" data-campo="fixo" id="texto-nova-fixo"><b>T: </b>+55 19 3302 4770 - <b>R: </b>220</div>
+                    <div class="info-nova" data-campo="celular" id="texto-nova-celular" style="display:none"></div>
+                    <div class="info-nova" data-campo="email" id="texto-nova-email"><b>E: </b>E.MIRANDA@KUTTNER-NBS.COM.BR</div>
+                </div>
+            </div>
+            <div class="rodape-nova">
+                <p class="redes-nova">
+                    <a href="https://www.linkedin.com/in/kuttner-nbs/">Linkedin</a> |
+                    <a href="https://www.instagram.com/kuttner.knbs/">Instagram</a> |
+                    <a href="https://www.youtube.com/@KuttnerNoBakeSolutions">Youtube</a>
+                </p>
+                <p class="site-nova">
+                    <b>Visite nosso site: </b>
+                    <a href="https://www.kuttner-nbs.com.br">www.kuttner-nbs.com.br</a>
+                </p>
+                <p class="aviso-nova" id="avisoNova"></p>
+            </div>
+            </div>
+        </div>
     </div>
 
     <canvas id="meuCanvas" width="2000" height="700"></canvas>
@@ -595,7 +902,7 @@
             { id: 'd-leite',       nome: 'DIOGO DE MELLO LEITE',          cargo: 'COORDENADOR PROJETO MECÂNICO',                        fixo: '+55 19 3302 4770 - R: 222', celular: '+55 19 99002 2119',   email: 'D.LEITE@KUTTNER-NBS.COM.BR' },
             { id: 'd-murakami',    nome: 'DANILO T. MURAKAMI',            cargo: 'COMPRADOR INDUSTRIAL PLENO',                          fixo: '+55 19 3302 4770 - R: 215', celular: '',                    email: 'D.MURAKAMI@KUTTNER-NBS.COM.BR' },
             { id: 'e-geraldin',    nome: 'ESTELLA DA FONSECA GERALDIN',   cargo: 'ASSISTENTE FISCAL PLENO',                             fixo: '+55 19 3302 4770 - R: 213', celular: '',                    email: 'E.GERALDIN@KUTTNER-NBS.COM.BR' },
-            { id: 'e-miranda',     nome: 'EDUARDO M. MENDES',             cargo: 'ASSISTENTE PROJETO MECÂNICO SÊNIOR / TI',             fixo: '+55 19 3302 4770 - R: 219', celular: '',                    email: 'E.MIRANDA@KUTTNER-NBS.COM.BR' },
+            { id: 'e-miranda',     nome: 'EDUARDO M. MENDES',             cargo: 'ASSISTENTE PROJETO MECÂNICO SÊNIOR / TI',             fixo: '+55 19 3302 4770 - R: 220', celular: '',                    email: 'E.MIRANDA@KUTTNER-NBS.COM.BR' },
             { id: 'e-piccoli',     nome: 'ERICK PICCOLI',                 cargo: 'SUPERVISOR DE LOGÍSTICA',                             fixo: '+55 19 3302 4770 - R: 228', celular: '+55 19 98123 4752',   email: 'E.PICCOLI@KUTTNER-NBS.COM.BR' },
             { id: 'e-santos',      nome: 'EPHRAIN AUGUSTO SANTOS',        cargo: 'AUXILIAR PROJETO MECÂNICO',                           fixo: '+55 19 3302 4770 - R: 207', celular: '',                    email: 'E.SANTOS@KUTTNER-NBS.COM.BR' },
             { id: 'exp-luciano',   nome: 'LUCIANO OLIVEIRA',              cargo: 'ALMOXARIFE',                                          fixo: '+55 19 3302 4770 - R: 230', celular: '',                    email: 'EXPEDICAO@KUTTNER-NBS.COM.BR' },
@@ -631,6 +938,11 @@
                 const salvo = localStorage.getItem(STORAGE_KEY);
                 if (salvo) {
                     funcionarios = JSON.parse(salvo);
+                    const miranda = funcionarios.find(f => f.id === 'e-miranda');
+                    if (miranda && miranda.fixo === '+55 19 3302 4770 - R: 219') {
+                        miranda.fixo = '+55 19 3302 4770 - R: 220';
+                        salvarFuncionariosStorage();
+                    }
                     return;
                 }
             } catch (e) {
@@ -659,10 +971,9 @@
             funcionarios.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
         }
 
-        function atualizarSelectFuncionarios(manterSelecao) {
-            const select = document.getElementById('selectFuncionario');
+        function preencherSelectFuncionarios(select, manterSelecao) {
+            if (!select) return;
             const valorAtual = manterSelecao ? select.value : '';
-            ordenarFuncionarios();
             select.innerHTML = '<option value="">— Selecione um funcionário —</option>';
             funcionarios.forEach(f => {
                 const opt = document.createElement('option');
@@ -673,6 +984,12 @@
             if (valorAtual && funcionarios.some(f => f.id === valorAtual)) {
                 select.value = valorAtual;
             }
+        }
+
+        function atualizarSelectFuncionarios(manterSelecao) {
+            ordenarFuncionarios();
+            preencherSelectFuncionarios(document.getElementById('selectFuncionario'), manterSelecao);
+            preencherSelectFuncionarios(document.getElementById('selectFuncionarioNova'), manterSelecao);
         }
 
         function preencherCamposFuncionario(func) {
@@ -848,9 +1165,252 @@
             mostrarMsgAdmin('Lista padrão restaurada.');
         }
 
+        const Y_FIXO_NOVA = { nome: 10, cargo: 25, fixo: 45, celular: 50, email: 55 };
+
+        const POSICOES_NOVA = {
+            nome: { x: 6, y: 10 },
+            cargo: { x: 6, y: 25 },
+            fixo: { x: 6, y: 45 },
+            celular: { x: 6, y: 50 },
+            email: { x: 6, y: 55 }
+        };
+
+        const FONTES_NOVA = [
+            ["'Open Sans', Arial, sans-serif", 'Open Sans'],
+            ['Arial, Helvetica, sans-serif', 'Arial'],
+            ['Calibri, Candara, sans-serif', 'Calibri'],
+            ['Verdana, Geneva, sans-serif', 'Verdana'],
+            ['Tahoma, Geneva, sans-serif', 'Tahoma'],
+            ['Georgia, serif', 'Georgia'],
+            ["'Times New Roman', Times, serif", 'Times New Roman']
+        ];
+
+        function preencherFontesNova() {
+            document.querySelectorAll('select[id^="fonte-"]').forEach((select) => {
+                if (select.options.length) return;
+                FONTES_NOVA.forEach(([valor, nome]) => {
+                    const opt = document.createElement('option');
+                    opt.value = valor;
+                    opt.textContent = nome;
+                    select.appendChild(opt);
+                });
+            });
+        }
+
+        function aplicarEstiloNova(campo) {
+            const el = document.getElementById('texto-nova-' + campo);
+            const fonte = document.getElementById('fonte-' + campo);
+            const tamanho = parseFloat(document.getElementById('tam-' + campo).value);
+            if (!el || !fonte) return;
+            el.style.fontFamily = fonte.value;
+            if (!Number.isNaN(tamanho)) el.style.fontSize = tamanho + 'mm';
+            if (campo === 'cargo') posicionarLinhaEmpresaNova();
+        }
+
+        function aplicarDeslocamentoLogo(idLogo, idInput) {
+            const el = document.getElementById(idLogo);
+            const x = parseFloat(document.getElementById(idInput).value);
+            const deslocamento = Number.isNaN(x) ? 0 : x;
+            el.style.left = 'calc(50% + ' + deslocamento + 'mm)';
+            el.style.top = '50%';
+            el.style.transform = 'translate(-50%, -50%)';
+        }
+
+        const TAMANHO_LOGO_K_MM = 52;
+        const TAMANHO_LOGO_KUTTNER_MM = 24;
+
+        function aplicarEscalaLogosNova() {
+            const valor = parseFloat(document.getElementById('escala-logos').value);
+            const fator = (Number.isNaN(valor) ? 100 : Math.max(1, valor)) / 100;
+            const logo = document.getElementById('logoNova');
+            const kuttner = document.getElementById('logoKuttner');
+            logo.style.width = (TAMANHO_LOGO_K_MM * fator) + 'mm';
+            logo.style.height = 'auto';
+            kuttner.style.height = (TAMANHO_LOGO_KUTTNER_MM * fator) + 'mm';
+            kuttner.style.width = 'auto';
+        }
+
+        function aplicarLogoNova() {
+            aplicarDeslocamentoLogo('logoNova', 'pos-logo-x');
+        }
+
+        function aplicarLogoKuttner() {
+            aplicarDeslocamentoLogo('logoKuttner', 'pos-logo-kuttner-x');
+        }
+
+        function aplicarEstilosNova() {
+            Object.keys(POSICOES_NOVA).forEach(aplicarEstiloNova);
+        }
+
+        function aplicarPosicaoNova(campo) {
+            const el = document.querySelector('.info-nova[data-campo="' + campo + '"]');
+            const pos = POSICOES_NOVA[campo];
+            if (!el || !pos) return;
+            el.style.left = pos.x + 'mm';
+            el.style.top = pos.y + 'mm';
+            const inputX = document.getElementById('pos-' + campo + '-x');
+            const inputY = document.getElementById('pos-' + campo + '-y');
+            if (inputX && document.activeElement !== inputX) inputX.value = pos.x;
+            if (inputY && document.activeElement !== inputY) inputY.value = pos.y;
+            if (campo === 'cargo') posicionarLinhaEmpresaNova();
+        }
+
+        function lerPosicaoNova(campo) {
+            const x = parseFloat(document.getElementById('pos-' + campo + '-x').value);
+            const y = parseFloat(document.getElementById('pos-' + campo + '-y').value);
+            if (!Number.isNaN(x)) POSICOES_NOVA[campo].x = x;
+            if (!Number.isNaN(y)) POSICOES_NOVA[campo].y = y;
+            aplicarPosicaoNova(campo);
+        }
+
+        function escaparHtmlNova(texto) {
+            return String(texto)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function htmlContatoNova(prefixo, valor) {
+            return '<b>' + escaparHtmlNova(prefixo) + '</b>' + escaparHtmlNova(valor);
+        }
+
+        function htmlCargoNova(cargo) {
+            const limite = 29;
+            const texto = String(cargo).trim().replace(/\s+/g, ' ');
+            const linhas = [];
+            let resto = texto;
+            while (resto.length > limite) {
+                let corte = resto.lastIndexOf(' ', limite);
+                if (corte <= 0) {
+                    corte = resto.indexOf(' ');
+                    if (corte <= 0) break;
+                }
+                linhas.push(resto.slice(0, corte));
+                resto = resto.slice(corte + 1).trim();
+            }
+            if (resto) linhas.push(resto);
+            return linhas.map(escaparHtmlNova).join('<br>');
+        }
+
+        function htmlFixoNova(fixo) {
+            const match = String(fixo).match(/^(.+?)(\s*-\s*|\s+)(R:\s*)(.+)$/i);
+            if (!match) return htmlContatoNova('T: ', fixo);
+            const [, telefone, separador, labelR, ramal] = match;
+            return htmlContatoNova('T: ', telefone) + escaparHtmlNova(separador) + '<b>' + escaparHtmlNova(labelR.toUpperCase()) + '</b>' + escaparHtmlNova(ramal);
+        }
+
+        function atualizarTextosNova() {
+            const nome = document.getElementById('novaNome').value;
+            const cargo = document.getElementById('novaCargo').value;
+            const fixo = document.getElementById('novaFixo').value;
+            const celular = document.getElementById('novaCelular').value;
+            const email = document.getElementById('novaEmail').value;
+            const html = {
+                nome: escaparHtmlNova(nome),
+                cargo: htmlCargoNova(cargo),
+                fixo: htmlFixoNova(fixo),
+                celular: htmlContatoNova('C: ', celular),
+                email: htmlContatoNova('E: ', email)
+            };
+            Object.keys(html).forEach((campo) => {
+                const el = document.getElementById('texto-nova-' + campo);
+                el.innerHTML = html[campo];
+                const vazio = campo === 'celular' && !celular.trim();
+                el.style.display = vazio ? 'none' : 'block';
+            });
+            Object.keys(Y_FIXO_NOVA).forEach((campo) => {
+                POSICOES_NOVA[campo].y = campo === 'email' && !celular.trim() ? 50 : Y_FIXO_NOVA[campo];
+                aplicarPosicaoNova(campo);
+            });
+            posicionarLinhaEmpresaNova();
+        }
+
+        function posicionarLinhaEmpresaNova() {
+            const cargo = document.getElementById('texto-nova-cargo');
+            const linha = document.getElementById('texto-nova-empresa');
+            if (!cargo || !linha) return;
+            const estilo = getComputedStyle(cargo);
+            linha.style.fontFamily = estilo.fontFamily;
+            linha.style.fontSize = estilo.fontSize;
+            linha.style.fontWeight = estilo.fontWeight;
+            linha.style.color = estilo.color;
+            linha.style.lineHeight = estilo.lineHeight;
+            linha.style.left = cargo.style.left || (POSICOES_NOVA.cargo.x + 'mm');
+            let alturaMm = cargo.getBoundingClientRect().height * 25.4 / 96;
+            if (alturaMm < 0.5) {
+                const linhaPx = parseFloat(estilo.lineHeight) || parseFloat(estilo.fontSize) * 1.15;
+                const quebras = (cargo.innerText.match(/\n/g) || []).length + 1;
+                alturaMm = linhaPx * quebras * 25.4 / 96;
+            }
+            const topo = parseFloat(cargo.style.top);
+            const y = Number.isNaN(topo) ? POSICOES_NOVA.cargo.y : topo;
+            linha.style.top = (y + alturaMm) + 'mm';
+        }
+
+        function aplicarFuncionarioNova() {
+            const id = document.getElementById('selectFuncionarioNova').value;
+            if (!id) return;
+            const func = funcionarios.find(f => f.id === id);
+            if (!func) return;
+            document.getElementById('novaNome').value = func.nome;
+            document.getElementById('novaCargo').value = func.cargo;
+            document.getElementById('novaFixo').value = func.fixo || '';
+            document.getElementById('novaCelular').value = func.celular || '';
+            document.getElementById('novaEmail').value = func.email || '';
+            atualizarTextosNova();
+        }
+
+        function iniciarArrasteNova(event) {
+            if (event.button !== 0) return;
+            const el = event.currentTarget;
+            const campo = el.dataset.campo;
+            const moldura = document.getElementById('molduraNova');
+            const box = moldura.getBoundingClientRect();
+            const estilo = getComputedStyle(moldura);
+            const origemX = box.left + parseFloat(estilo.borderLeftWidth);
+            const origemY = box.top + parseFloat(estilo.borderTopWidth);
+            const atual = el.getBoundingClientRect();
+            const offsetX = event.clientX - atual.left;
+            const offsetY = event.clientY - atual.top;
+
+            el.classList.add('arrastando');
+            el.setPointerCapture(event.pointerId);
+
+            function mover(ev) {
+                POSICOES_NOVA[campo].x = Math.round((ev.clientX - origemX - offsetX) * 25.4 / 96 * 10) / 10;
+                aplicarPosicaoNova(campo);
+            }
+
+            function soltar() {
+                el.classList.remove('arrastando');
+                el.removeEventListener('pointermove', mover);
+                el.removeEventListener('pointerup', soltar);
+                el.removeEventListener('pointercancel', soltar);
+            }
+
+            el.addEventListener('pointermove', mover);
+            el.addEventListener('pointerup', soltar);
+            el.addEventListener('pointercancel', soltar);
+        }
+
+        function inicializarNova() {
+            preencherFontesNova();
+            aplicarLogoNova();
+            aplicarLogoKuttner();
+            aplicarEscalaLogosNova();
+            Object.keys(POSICOES_NOVA).forEach(aplicarPosicaoNova);
+            aplicarEstilosNova();
+            document.querySelectorAll('.info-nova').forEach((el) => {
+                if (!el.dataset.campo) return;
+                el.addEventListener('pointerdown', iniciarArrasteNova);
+            });
+            atualizarTextosNova();
+        }
+
         carregarFuncionarios();
         atualizarSelectFuncionarios(false);
         inicializarUrlFundo();
+        inicializarNova();
 
         document.querySelectorAll('.aba-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -858,6 +1418,8 @@
                 document.querySelectorAll('.aba-conteudo').forEach(c => c.classList.remove('ativa'));
                 btn.classList.add('ativa');
                 document.getElementById('aba-' + btn.dataset.aba).classList.add('ativa');
+                document.body.classList.toggle('modo-nova', btn.dataset.aba === 'nova');
+                if (btn.dataset.aba === 'nova') requestAnimationFrame(posicionarLinhaEmpresaNova);
             });
         });
 
@@ -867,6 +1429,11 @@
             if (piccoli) {
                 document.getElementById('selectFuncionario').value = 'e-piccoli';
                 preencherCamposFuncionario(piccoli);
+                const selectNova = document.getElementById('selectFuncionarioNova');
+                if (selectNova && funcionarios.some(f => f.id === 'e-miranda')) {
+                    selectNova.value = 'e-miranda';
+                    aplicarFuncionarioNova();
+                }
             }
             gerarAssinatura();
         });
@@ -1141,6 +1708,7 @@
         }
 
         const AVISO_LEGAL = 'A KNBS No-Bake Solutions não envia declarações de cunho legal via e-mail. As mensagens enviadas, bem como seus anexos, são destinadas ao uso exclusivo de seu destinatário, pois podem conter informações confidenciais e privilegiadas, passíveis de sigilo protegido por lei. Informamos que toda e qualquer divulgação, distribuição, cópia ou outro uso indevido da mesma, seu conteúdo ou seus anexos são estritamente proibidos. Caso tenha recebido esta mensagem por engano ou teve acesso a ela por qualquer meio, por favor, notifique o remetente e apague-a imediatamente. Informamos, ainda, que esta mensagem foi verificada por sistema de antivírus ao ser enviada, porém, não nos responsabilizamos pela sua contaminação por qualquer tipo de vírus.';
+        document.getElementById('avisoNova').textContent = AVISO_LEGAL;
 
         function canvasNoTamanhoDeExibicao(origem, w, h) {
             const largura = Math.max(1, parseInt(w, 10) || origem.width);
@@ -1195,13 +1763,24 @@
             return `<img src="${imgSrc}" width="${w}" height="${h}" alt="Assinatura KNBS" border="0" style="display:block; width:${w}px; height:${h}px; border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic;">`;
         }
 
-        function montarHtmlWeb(imgSrc, w, h) {
+        function htmlRedesSociais(margemSuperior) {
+            const margem = margemSuperior || '0';
+            const link = 'font-weight:bold; text-decoration:underline; color:#0563C1;';
+            return `<p style="margin:${margem}; padding:0; font-size:11pt;">
+                        <a href="https://www.linkedin.com/in/kuttner-nbs/" style="${link}">Linkedin</a> |
+                        <a href="https://www.instagram.com/kuttner.knbs/" style="${link}">Instagram</a> |
+                        <a href="https://www.youtube.com/@KuttnerNoBakeSolutions" style="${link}">Youtube</a>
+                    </p>`;
+        }
+
+        function montarHtmlWeb(imgSrc, w, h, comRedes) {
             return `
                 <div style="font-family: 'Open Sans', Arial, sans-serif; color: #000000; line-height: 1.2;">
                     <p style="margin: 0 0 15px 0; padding: 0; font-size: 12pt;">Atenciosamente,</p>
                     <div style="margin: 0; padding: 0;">
                         ${montarImagemOutlookWeb(imgSrc, w, h)}
                     </div>
+                    ${comRedes ? htmlRedesSociais('0') : ''}
                     <p style="margin: 0; padding: 0; font-size: 11pt;">
                         <b style="color: #555555;">Visite nosso site: </b>
                         <a href="https://www.kuttner-nbs.com.br" style="font-weight: bold; text-decoration: underline; color: #0563C1;">www.kuttner-nbs.com.br</a>
@@ -1213,12 +1792,13 @@
             `;
         }
 
-        function montarHtmlAplicativo(imgSrc, w, h) {
+        function montarHtmlAplicativo(imgSrc, w, h, comRedes) {
             return `
                 <div style="font-family:Arial, sans-serif; color:#000000;">
                     <p style="margin:0 0 15px 0; padding:0; font-size:12pt; line-height:16pt; font-family:Arial, sans-serif;">Atenciosamente,</p>
                     ${montarImagemOutlookApp(imgSrc, w, h)}
-                    <p style="margin:8px 0 0 0; padding:0; font-size:11pt; line-height:14pt; font-family:Arial, sans-serif;">
+                    ${comRedes ? htmlRedesSociais('8px 0 0 0') : ''}
+                    <p style="margin:${comRedes ? '0' : '8px 0 0 0'}; padding:0; font-size:11pt; line-height:14pt; font-family:Arial, sans-serif;">
                         <b style="color:#555555;">Visite nosso site: </b>
                         <a href="https://www.kuttner-nbs.com.br" style="font-weight:bold; text-decoration:underline; color:#0563C1;">www.kuttner-nbs.com.br</a>
                     </p>
@@ -1235,6 +1815,135 @@
 
         function montarHtmlPreview(imgSrc, w, h) {
             return montarHtmlWeb(imgSrc, w, h);
+        }
+
+        function tracarRetanguloNova(ctx, x, y, largura, altura, raio) {
+            const r = Math.max(0, Math.min(raio, largura / 2, altura / 2));
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + largura, y, x + largura, y + altura, r);
+            ctx.arcTo(x + largura, y + altura, x, y + altura, r);
+            ctx.arcTo(x, y + altura, x, y, r);
+            ctx.arcTo(x, y, x + largura, y, r);
+            ctx.closePath();
+        }
+
+        function renderizarMolduraNova() {
+            const moldura = document.getElementById('molduraNova');
+            const box = moldura.getBoundingClientRect();
+            const w = 544;
+            const h = Math.max(1, Math.round(box.height * w / box.width));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            const estilo = getComputedStyle(moldura);
+            const sx = w / box.width;
+            const sy = h / box.height;
+            const borda = parseFloat(estilo.borderTopWidth) || 0;
+            const raio = parseFloat(estilo.borderTopLeftRadius) || 0;
+            const bx = borda * sx;
+            const by = borda * sy;
+
+            tracarRetanguloNova(ctx, 0, 0, w, h, raio * sx);
+            ctx.fillStyle = estilo.borderTopColor || '#222222';
+            ctx.fill();
+            tracarRetanguloNova(ctx, bx, by, w - bx * 2, h - by * 2, Math.max(0, raio * sx - bx));
+            ctx.fillStyle = estilo.backgroundColor || '#ffffff';
+            ctx.fill();
+
+            ctx.save();
+            tracarRetanguloNova(ctx, 0, 0, w, h, raio * sx);
+            ctx.clip();
+
+            moldura.querySelectorAll('img').forEach((img) => {
+                if (!img.naturalWidth) return;
+                const rect = img.getBoundingClientRect();
+                ctx.drawImage(
+                    img,
+                    (rect.left - box.left) * sx,
+                    (rect.top - box.top) * sy,
+                    rect.width * sx,
+                    rect.height * sy
+                );
+            });
+
+            moldura.querySelectorAll('.info-nova').forEach((el) => {
+                if (getComputedStyle(el).display === 'none') return;
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                let node = walker.nextNode();
+                while (node) {
+                    const texto = node.textContent;
+                    if (texto) {
+                        const range = document.createRange();
+                        range.setStart(node, 0);
+                        range.setEnd(node, texto.length);
+                        const rect = range.getClientRects()[0];
+                        if (rect) {
+                            const origem = node.parentElement;
+                            ctx.font = getComputedStyle(origem).font.replace(/([\d.]+)px/, (_, tamanho) => (parseFloat(tamanho) * sx) + 'px');
+                            ctx.fillStyle = getComputedStyle(origem).color;
+                            ctx.textBaseline = 'top';
+                            ctx.fillText(texto, (rect.left - box.left) * sx, (rect.top - box.top) * sy);
+                        }
+                    }
+                    node = walker.nextNode();
+                }
+            });
+
+            ctx.restore();
+            return { dataUrl: canvas.toDataURL('image/png'), w, h };
+        }
+
+        async function copiarAssinaturaNova(destino) {
+            const btnWeb = document.getElementById('btnCopiarWebNova');
+            const btnApp = document.getElementById('btnCopiarAppNova');
+            const botoes = [btnWeb, btnApp];
+            const textos = botoes.map((botao) => botao.innerText);
+            const btn = destino === 'app' ? btnApp : btnWeb;
+
+            botoes.forEach((botao) => { botao.disabled = true; });
+            btn.innerText = 'A enviar para a nuvem...';
+
+            try {
+                await document.fonts.ready;
+                const imagem = renderizarMolduraNova();
+                const formData = new FormData();
+                formData.append('file', imagem.dataUrl);
+                formData.append('upload_preset', uploadPreset);
+
+                const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (!data.secure_url) {
+                    throw new Error('Erro no upload. Verifique se criou o Upload Preset corretamente.');
+                }
+
+                const htmlFinal = destino === 'app'
+                    ? montarHtmlAplicativo(data.secure_url, imagem.w, imagem.h, true)
+                    : montarHtmlWeb(data.secure_url, imagem.w, imagem.h, true);
+
+                const clipboardItem = new ClipboardItem({
+                    'text/html': new Blob([htmlFinal], { type: 'text/html' }),
+                    'text/plain': new Blob(['Atenciosamente, Kuttner NBS'], { type: 'text/plain' })
+                });
+
+                await navigator.clipboard.write([clipboardItem]);
+                alert(destino === 'app'
+                    ? 'Assinatura copiada para o Outlook aplicativo.'
+                    : 'Assinatura copiada para o Outlook Web.');
+            } catch (error) {
+                console.error(error);
+                alert('Ocorreu um erro: ' + error.message);
+            } finally {
+                botoes.forEach((botao, indice) => {
+                    botao.disabled = false;
+                    botao.innerText = textos[indice];
+                });
+            }
         }
 
         async function copiarAssinatura(destino) {
