@@ -304,6 +304,9 @@
         }
         .info-nova.arrastando { cursor: grabbing; }
         .info-nova.linha-fixa-nova { cursor: default; }
+        .link-logo {
+            display: contents;
+        }
         .logo-nova {
             position: absolute;
             left: calc(50% + 5mm);
@@ -311,8 +314,8 @@
             width: 52mm;
             height: auto;
             transform: translate(-50%, -50%);
-            pointer-events: none;
             z-index: 0;
+            cursor: pointer;
         }
         .logo-kuttner {
             position: absolute;
@@ -321,8 +324,8 @@
             height: 24mm;
             width: auto;
             transform: translate(-50%, -50%);
-            pointer-events: none;
             z-index: 0;
+            cursor: pointer;
         }
         .linha-xy {
             display: grid;
@@ -842,8 +845,12 @@
             <p class="atenciosamente-nova">Atenciosamente,</p>
             <div id="preview-nova-container">
                 <div class="moldura-nova" id="molduraNova" aria-label="Moldura da nova assinatura">
-                    <img class="logo-nova" id="logoNova" src="logo-k.png" alt="Logo K">
-                    <img class="logo-kuttner" id="logoKuttner" src="logo-kuttner.png" alt="Logo Küttner">
+                    <a class="link-logo" href="https://www.kuttner-nbs.com.br" target="_blank" rel="noopener">
+                        <img class="logo-nova" id="logoNova" src="logo-k.png" alt="Logo K">
+                    </a>
+                    <a class="link-logo" href="https://www.kuttner-nbs.com.br" target="_blank" rel="noopener">
+                        <img class="logo-kuttner" id="logoKuttner" src="logo-kuttner.png" alt="Logo Küttner">
+                    </a>
                     <div class="info-nova" data-campo="nome" id="texto-nova-nome">EDUARDO M. MENDES</div>
                     <div class="info-nova" data-campo="cargo" id="texto-nova-cargo">ASSISTENTE PROJETO MECÂNICO<br>SÊNIOR / TI</div>
                     <div class="info-nova linha-fixa-nova" id="texto-nova-empresa">KUTTNER NO-BAKE SOLUTIONS</div>
@@ -1726,7 +1733,14 @@
             return destino.toDataURL('image/png');
         }
 
-        function montarImagemOutlookWeb(imgSrc, w, h) {
+        const URL_SITE = 'https://www.kuttner-nbs.com.br';
+
+        function ligarImagem(htmlImg, link) {
+            if (!link) return htmlImg;
+            return `<a href="${link}" target="_blank" style="display:block; text-decoration:none; border:0; outline:none;">${htmlImg}</a>`;
+        }
+
+        function montarImagemOutlookWeb(imgSrc, w, h, link) {
             const estiloImg = [
                 'display:block',
                 `width:${w}px !important`,
@@ -1755,15 +1769,15 @@
 <tr><td width="${w}" valign="top" style="width:${w}px; padding:0; margin:0;">
 <![endif]-->
 <div style="${estiloCaixa}">
-<img src="${imgSrc}" width="${w}" height="${h}" alt="Assinatura KNBS" border="0" style="${estiloImg}">
+${ligarImagem(`<img src="${imgSrc}" width="${w}" height="${h}" alt="Assinatura KNBS" border="0" style="${estiloImg}">`, link)}
 </div>
 <!--[if mso]>
 </td></tr></table>
 <![endif]-->`;
         }
 
-        function montarImagemOutlookApp(imgSrc, w, h) {
-            return `<img src="${imgSrc}" width="${w}" height="${h}" alt="Assinatura KNBS" border="0" style="display:block; width:${w}px; height:${h}px; border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic;">`;
+        function montarImagemOutlookApp(imgSrc, w, h, link) {
+            return ligarImagem(`<img src="${imgSrc}" width="${w}" height="${h}" alt="Assinatura KNBS" border="0" style="display:block; width:${w}px; height:${h}px; border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic;">`, link);
         }
 
         function htmlRedesSociais(margemSuperior) {
@@ -1776,12 +1790,12 @@
                     </p>`;
         }
 
-        function montarHtmlWeb(imgSrc, w, h, comRedes) {
+        function montarHtmlWeb(imgSrc, w, h, comRedes, link) {
             return `
                 <div style="font-family: 'Open Sans', Arial, sans-serif; color: #000000; line-height: 1.2;">
                     <p style="margin: 0 0 15px 0; padding: 0; font-size: 12pt;">Atenciosamente,</p>
                     <div style="margin: 0; padding: 0;">
-                        ${montarImagemOutlookWeb(imgSrc, w, h)}
+                        ${montarImagemOutlookWeb(imgSrc, w, h, link)}
                     </div>
                     ${comRedes ? htmlRedesSociais('0') : ''}
                     <p style="margin: 0; padding: 0; font-size: 11pt;">
@@ -1795,11 +1809,11 @@
             `;
         }
 
-        function montarHtmlAplicativo(imgSrc, w, h, comRedes) {
+        function montarHtmlAplicativo(imgSrc, w, h, comRedes, link) {
             return `
                 <div style="font-family:Arial, sans-serif; color:#000000;">
                     <p style="margin:0 0 15px 0; padding:0; font-size:12pt; line-height:16pt; font-family:Arial, sans-serif;">Atenciosamente,</p>
-                    ${montarImagemOutlookApp(imgSrc, w, h)}
+                    ${montarImagemOutlookApp(imgSrc, w, h, link)}
                     ${comRedes ? htmlRedesSociais('8px 0 0 0') : ''}
                     <p style="margin:${comRedes ? '0' : '8px 0 0 0'}; padding:0; font-size:11pt; line-height:14pt; font-family:Arial, sans-serif;">
                         <b style="color:#555555;">Visite nosso site: </b>
@@ -1926,8 +1940,8 @@
                 }
 
                 const htmlFinal = destino === 'app'
-                    ? montarHtmlAplicativo(data.secure_url, imagem.w, imagem.h, true)
-                    : montarHtmlWeb(data.secure_url, imagem.w, imagem.h, true);
+                    ? montarHtmlAplicativo(data.secure_url, imagem.w, imagem.h, true, URL_SITE)
+                    : montarHtmlWeb(data.secure_url, imagem.w, imagem.h, true, URL_SITE);
 
                 const clipboardItem = new ClipboardItem({
                     'text/html': new Blob([htmlFinal], { type: 'text/html' }),
